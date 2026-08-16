@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Services\InvitationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -21,7 +20,7 @@ class JoinController extends Controller
 
     public function redeem(string $token, Request $request, InvitationService $invitations): RedirectResponse
     {
-        $invitations->redeem($token, $request->user());
+        $invitations->redeem($token, $this->user($request));
 
         return redirect(route('dashboard', absolute: false))
             ->with('status', 'You have joined the account.');

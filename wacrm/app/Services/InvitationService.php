@@ -52,6 +52,8 @@ class InvitationService
 
     /**
      * Anonymous peek used by the /join/{token} page.
+     *
+     * @return array<string, mixed>
      */
     public function peek(string $plainToken): array
     {
@@ -71,7 +73,7 @@ class InvitationService
 
         return [
             'ok' => true,
-            'account_name' => $invitation->account->name,
+            'account_name' => $invitation->account?->name,
             'role' => $invitation->role->value,
             'expires_at' => $invitation->expires_at->toISOString(),
         ];
@@ -129,7 +131,7 @@ class InvitationService
 
             $oldAccount->delete();
 
-            return $invitation->account()->first();
+            return Account::query()->whereKey($invitation->account_id)->firstOrFail();
         });
     }
 

@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreign('owner_user_id')
                 ->references('id')
                 ->on('users')
-                ->restrictOnDelete();
+                ->cascadeOnDelete();
 
             // One account per owner (single-membership design).
             $table->unique('owner_user_id');

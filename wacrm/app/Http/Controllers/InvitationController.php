@@ -13,11 +13,9 @@ class InvitationController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $account = $request->user()->account;
+        $this->authorize('viewAny', AccountInvitation::class);
 
-        $this->authorize('viewAny', [AccountInvitation::class, $account]);
-
-        $invitations = $account->invitations()
+        $invitations = $this->account($request)->invitations()
             ->with('createdBy:id,full_name,email')
             ->orderByDesc('created_at')
             ->get()
@@ -35,9 +33,7 @@ class InvitationController extends Controller
 
     public function store(Request $request, InvitationService $invitations): JsonResponse
     {
-        $account = $request->user()->account;
-
-        $this->authorize('create', [AccountInvitation::class, $account]);
+        $this->authorize('create', AccountInvitation::class);
 
         $validated = $request->validate([
             'role' => ['required', Rule::enum(AccountRole::class), Rule::notIn([AccountRole::Owner->value])],
@@ -46,9 +42,9 @@ class InvitationController extends Controller
         ]);
 
         [$invitation, $plainToken] = $invitations->create(
-            $account,
+            $this->account($request),
             AccountRole::from($validated['role']),
-            $request->user(),
+            $this->user($request),
             $validated['label'] ?? null,
             $validated['expires_in_days'] ?? 7,
         );
@@ -65,7 +61,7 @@ class InvitationController extends Controller
         ], 201);
     }
 
-    public function destroy(Request $request, AccountInvitation $invitation): JsonResponse
+    public function destroy(AccountInvitation $invitation): JsonResponse
     {
         $this->authorize('delete', $invitation);
 

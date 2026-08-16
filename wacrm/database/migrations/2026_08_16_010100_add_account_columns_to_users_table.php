@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreign('account_id')
                 ->references('id')
                 ->on('accounts')
-                ->cascadeOnDelete();
+                ->nullOnDelete();
 
             $table->index(['account_id', 'account_role']);
         });

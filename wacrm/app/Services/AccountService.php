@@ -7,7 +7,6 @@ use App\Models\Account;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 class AccountService
 {
@@ -68,7 +67,7 @@ class AccountService
             throw new BadRequestHttpException('Cannot change your own role.');
         }
 
-        if ($target->account_role === AccountRole::Owner) {
+        if ($target->role() === AccountRole::Owner) {
             throw new BadRequestHttpException('Use transfer ownership to demote an owner.');
         }
 
@@ -89,7 +88,7 @@ class AccountService
             throw new BadRequestHttpException('Cannot remove yourself; transfer ownership or leave the account instead.');
         }
 
-        if ($target->account_role === AccountRole::Owner) {
+        if ($target->role() === AccountRole::Owner) {
             throw new BadRequestHttpException('Cannot remove the account owner; transfer ownership first.');
         }
 
